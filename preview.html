@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Construction Dashboard</title>
+<style>
+  :root {
+    --bg:#0f172a;
+    --panel:#111827;
+    --panel2:#1f2937;
+    --card:#ffffff;
+    --muted:#64748b;
+    --text:#0f172a;
+    --line:#e5e7eb;
+    --blue:#2563eb;
+    --green:#16a34a;
+    --amber:#d97706;
+    --red:#dc2626;
+    --teal:#0f766e;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    background:#f8fafc;
+    color:#0f172a;
+  }
+  .hero {
+    background:linear-gradient(135deg,#0f172a 0%, #1d4ed8 100%);
+    color:#fff;
+    padding:28px 32px;
+  }
+  .hero h1 {
+    margin:0 0 8px;
+    font-size:32px;
+    letter-spacing:-0.02em;
+  }
+  .hero p {
+    margin:6px 0;
+    color:#dbeafe;
+  }
+  .container {
+    max-width:1400px;
+    margin:0 auto;
+    padding:24px;
+  }
+  .kpi-grid {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:16px;
+    margin-top:-34px;
+  }
+  .card {
+    background:#fff;
+    border:1px solid #e5e7eb;
+    border-radius:18px;
+    box-shadow:0 8px 28px rgba(15,23,42,0.08);
+    padding:18px;
+  }
+  .kpi-title {
+    font-size:13px;
+    color:#64748b;
+    margin-bottom:10px;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+  }
+  .kpi-value {
+    font-size:30px;
+    font-weight:700;
+    margin-bottom:8px;
+  }
+  .kpi-sub {
+    font-size:13px;
+    color:#64748b;
+  }
+  .section-grid {
+    display:grid;
+    grid-template-columns:2fr 1.2fr;
+    gap:16px;
+    margin-top:18px;
+  }
+  .section-title {
+    font-size:18px;
+    font-weight:700;
+    margin:0 0 12px;
+  }
+  .panel-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px;
+    margin-top:16px;
+  }
+  table {
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+  }
+  th, td {
+    padding:10px 8px;
+    border-bottom:1px solid #e5e7eb;
+    text-align:left;
+    vertical-align:top;
+  }
+  th {
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    color:#64748b;
+    background:#f8fafc;
+    position:sticky;
+    top:0;
+  }
+  .table-wrap {
+    max-height:320px;
+    overflow:auto;
+    border:1px solid #e5e7eb;
+    border-radius:14px;
+  }
+  .badge {
+    display:inline-block;
+    border-radius:999px;
+    padding:4px 10px;
+    font-size:12px;
+    font-weight:600;
+  }
+  .ok { background:#dcfce7; color:#166534; }
+  .low { background:#fee2e2; color:#991b1b; }
+  .submitted { background:#dbeafe; color:#1d4ed8; }
+  .preparing { background:#fef3c7; color:#92400e; }
+  .budgetary { background:#ede9fe; color:#6d28d9; }
+  .active { background:#cffafe; color:#155e75; }
+  .good { color:var(--green); }
+  .bad { color:var(--red); }
+  .muted { color:#64748b; }
+  .full {
+    margin-top:16px;
+  }
+  .legend {
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    font-size:12px;
+    color:#64748b;
+    margin-top:8px;
+  }
+  .dot {
+    width:10px; height:10px; border-radius:50%; display:inline-block; margin-right:6px;
+  }
+  .svg-wrap {
+    width:100%;
+    overflow:hidden;
+  }
+  .foot {
+    text-align:center;
+    color:#64748b;
+    padding:24px 0 8px;
+    font-size:12px;
+  }
+  @media (max-width: 1100px) {
+    .kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .section-grid, .panel-grid { grid-template-columns:1fr; }
+  }
+  @media (max-width: 640px) {
+    .kpi-grid { grid-template-columns:1fr; }
+    .hero { padding:22px; }
+    .container { padding:14px; }
+  }
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>Construction Dashboard</h1>
+  <p><strong>Project:</strong> Construction Project Dashboard</p>
+  <p><strong>Project Manager:</strong> Update Name &nbsp; | &nbsp; <strong>Reporting Month:</strong> Apr-26</p>
+</div>
+
+<div class="container">
+  <div class="kpi-grid" id="kpis"></div>
+
+  <div class="section-grid">
+    <div class="card">
+      <h2 class="section-title">Resource Overview</h2>
+      <div class="svg-wrap" id="resourceChart"></div>
+      <div class="legend">
+        <span><span class="dot" style="background:#2563eb"></span>Planned Headcount</span>
+        <span><span class="dot" style="background:#16a34a"></span>Actual Headcount</span>
+        <span><span class="dot" style="background:#d97706"></span>Machinery Utilization</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2 class="section-title">Commercial Overview</h2>
+      <div class="svg-wrap" id="commercialChart"></div>
+      <div class="legend">
+        <span><span class="dot" style="background:#1d4ed8"></span>Contract Certified</span>
+        <span><span class="dot" style="background:#0f766e"></span>Tender Expected Award</span>
+        <span><span class="dot" style="background:#dc2626"></span>Cumulative Net Cash</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-grid">
+    <div class="card">
+      <h2 class="section-title">Site Progress</h2>
+      <div class="svg-wrap" id="progressChart"></div>
+      <div class="legend">
+        <span><span class="dot" style="background:#2563eb"></span>Planned</span>
+        <span><span class="dot" style="background:#16a34a"></span>Actual</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2 class="section-title">Cashflow</h2>
+      <div class="svg-wrap" id="cashChart"></div>
+      <div class="legend">
+        <span><span class="dot" style="background:#2563eb"></span>Actual Inflow</span>
+        <span><span class="dot" style="background:#dc2626"></span>Actual Outflow</span>
+        <span><span class="dot" style="background:#0f766e"></span>Net Cashflow</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-grid">
+    <div class="card">
+      <h2 class="section-title">Manpower</h2>
+      <div class="table-wrap" id="manpowerTable"></div>
+    </div>
+    <div class="card">
+      <h2 class="section-title">Machineries</h2>
+      <div class="table-wrap" id="machineryTable"></div>
+    </div>
+    <div class="card">
+      <h2 class="section-title">Materials</h2>
+      <div class="table-wrap" id="materialsTable"></div>
+    </div>
+    <div class="card">
+      <h2 class="section-title">Contracts</h2>
+      <div class="table-wrap" id="contractsTable"></div>
+    </div>
+    <div class="card">
+      <h2 class="section-title">Tender</h2>
+      <div class="table-wrap" id="tenderTable"></div>
+    </div>
+    <div class="card">
+      <h2 class="section-title">Thresholds & Controls</h2>
+      <div class="table-wrap" id="thresholdTable"></div>
+    </div>
+  </div>
+
+  <div class="foot">Self-contained HTML version of the construction dashboard template.</div>
+</div>
+
+<script>
+const data = {"project_name": "Construction Project Dashboard", "project_manager": "Update Name", "reporting_month": "Apr-26", "kpis": {"manpower_on_site": 121, "mach_util": 0.8260869565217391, "low_stock": 2, "contract_cert": 1385000, "tender_pipeline": 1071000.0, "actual_progress": 0.35, "progress_variance": -0.040000000000000036, "cum_cash": 32000}, "manpower": [{"Month": "Jan-26", "Planned Headcount": 110, "Actual Headcount": 102, "Skilled Workers": 38, "General Workers": 64, "Overtime Hours": 120, "Lost Time Incidents": 0, "Utilization %": 0.9272727272727272}, {"Month": "Feb-26", "Planned Headcount": 115, "Actual Headcount": 111, "Skilled Workers": 40, "General Workers": 71, "Overtime Hours": 136, "Lost Time Incidents": 1, "Utilization %": 0.9652173913043478}, {"Month": "Mar-26", "Planned Headcount": 120, "Actual Headcount": 118, "Skilled Workers": 42, "General Workers": 76, "Overtime Hours": 148, "Lost Time Incidents": 0, "Utilization %": 0.9833333333333333}, {"Month": "Apr-26", "Planned Headcount": 125, "Actual Headcount": 121, "Skilled Workers": 43, "General Workers": 78, "Overtime Hours": 152, "Lost Time Incidents": 0, "Utilization %": 0.968}, {"Month": "May-26", "Planned Headcount": 128, "Actual Headcount": 0, "Skilled Workers": 0, "General Workers": 0, "Overtime Hours": 0, "Lost Time Incidents": 0, "Utilization %": 0.0}, {"Month": "Jun-26", "Planned Headcount": 130, "Actual Headcount": 0, "Skilled Workers": 0, "General Workers": 0, "Overtime Hours": 0, "Lost Time Incidents": 0, "Utilization %": 0.0}], "mach": [{"Equipment": "Excavator", "Qty Available": 6, "Qty Operational": 5, "Utilization %": 0.8333333333333334, "Downtime Hours": 48, "Fuel Cost ($)": 9800, "Operator Assigned": "Yes"}, {"Equipment": "Tower Crane", "Qty Available": 2, "Qty Operational": 2, "Utilization %": 1.0, "Downtime Hours": 12, "Fuel Cost ($)": 4200, "Operator Assigned": "Yes"}, {"Equipment": "Concrete Pump", "Qty Available": 3, "Qty Operational": 2, "Utilization %": 0.6666666666666666, "Downtime Hours": 26, "Fuel Cost ($)": 3700, "Operator Assigned": "Yes"}, {"Equipment": "Dump Truck", "Qty Available": 8, "Qty Operational": 7, "Utilization %": 0.875, "Downtime Hours": 31, "Fuel Cost ($)": 8600, "Operator Assigned": "Yes"}, {"Equipment": "Generator", "Qty Available": 4, "Qty Operational": 3, "Utilization %": 0.75, "Downtime Hours": 40, "Fuel Cost ($)": 6100, "Operator Assigned": "No"}], "materials": [{"Material": "Rebar", "Unit": "Ton", "Planned Qty": 500, "Received Qty": 360, "Consumed Qty": 315, "Balance Qty": 45, "Stock Cover (Days)": 18, "Unit Cost ($)": 650, "Balance Value ($)": 29250, "Status": "OK"}, {"Material": "Cement", "Unit": "Bag", "Planned Qty": 12000, "Received Qty": 8300, "Consumed Qty": 7900, "Balance Qty": 400, "Stock Cover (Days)": 9, "Unit Cost ($)": 6.2, "Balance Value ($)": 2480.0, "Status": "LOW"}, {"Material": "Sand", "Unit": "m3", "Planned Qty": 3000, "Received Qty": 2100, "Consumed Qty": 1800, "Balance Qty": 300, "Stock Cover (Days)": 12, "Unit Cost ($)": 28, "Balance Value ($)": 8400, "Status": "LOW"}, {"Material": "Aggregates", "Unit": "m3", "Planned Qty": 4200, "Received Qty": 2900, "Consumed Qty": 2500, "Balance Qty": 400, "Stock Cover (Days)": 15, "Unit Cost ($)": 32, "Balance Value ($)": 12800, "Status": "OK"}, {"Material": "Formwork", "Unit": "Set", "Planned Qty": 180, "Received Qty": 140, "Consumed Qty": 132, "Balance Qty": 8, "Stock Cover (Days)": 22, "Unit Cost ($)": 420, "Balance Value ($)": 3360, "Status": "OK"}], "contracts": [{"Contract Package": "Substructure", "Contract Value ($)": 450000, "Certified to Date ($)": 380000, "Variation Orders ($)": 24000, "Outstanding Claims ($)": 12000, "Retention ($)": 19000, "Completion %": 0.8444444444444444, "Status": "Active"}, {"Contract Package": "Superstructure", "Contract Value ($)": 980000, "Certified to Date ($)": 610000, "Variation Orders ($)": 38000, "Outstanding Claims ($)": 25000, "Retention ($)": 30500, "Completion %": 0.6224489795918368, "Status": "Active"}, {"Contract Package": "Architectural", "Contract Value ($)": 650000, "Certified to Date ($)": 220000, "Variation Orders ($)": 15000, "Outstanding Claims ($)": 8000, "Retention ($)": 11000, "Completion %": 0.3384615384615385, "Status": "Active"}, {"Contract Package": "MEP", "Contract Value ($)": 520000, "Certified to Date ($)": 175000, "Variation Orders ($)": 21000, "Outstanding Claims ($)": 17000, "Retention ($)": 8750, "Completion %": 0.33653846153846156, "Status": "Active"}], "tender": [{"Tender Opportunity": "Warehouse Extension", "Client": "ABC Logistics", "Bid Value ($)": 1200000, "Submission Date": "2026-05-15", "Stage": "Submitted", "Win Probability %": 0.45, "Expected Award ($)": 540000.0}, {"Tender Opportunity": "Roadworks Phase 2", "Client": "City Council", "Bid Value ($)": 850000, "Submission Date": "2026-05-28", "Stage": "Preparing", "Win Probability %": 0.3, "Expected Award ($)": 255000.0}, {"Tender Opportunity": "Retail Fit-Out", "Client": "Metro Retail", "Bid Value ($)": 380000, "Submission Date": "2026-06-10", "Stage": "Submitted", "Win Probability %": 0.6, "Expected Award ($)": 228000.0}, {"Tender Opportunity": "Waterproofing Works", "Client": "Prime Residences", "Bid Value ($)": 240000, "Submission Date": "2026-06-20", "Stage": "Budgetary", "Win Probability %": 0.2, "Expected Award ($)": 48000.0}], "progress": [{"Month": "Jan-26", "Planned Progress %": 0.08, "Actual Progress %": 0.07, "Variance %": -0.009999999999999995}, {"Month": "Feb-26", "Planned Progress %": 0.16, "Actual Progress %": 0.15, "Variance %": -0.010000000000000009}, {"Month": "Mar-26", "Planned Progress %": 0.27, "Actual Progress %": 0.24, "Variance %": -0.030000000000000027}, {"Month": "Apr-26", "Planned Progress %": 0.39, "Actual Progress %": 0.35, "Variance %": -0.040000000000000036}, {"Month": "May-26", "Planned Progress %": 0.52, "Actual Progress %": 0, "Variance %": -0.52}, {"Month": "Jun-26", "Planned Progress %": 0.65, "Actual Progress %": 0, "Variance %": -0.65}, {"Month": "Jul-26", "Planned Progress %": 0.76, "Actual Progress %": 0, "Variance %": -0.76}, {"Month": "Aug-26", "Planned Progress %": 0.84, "Actual Progress %": 0, "Variance %": -0.84}, {"Month": "Sep-26", "Planned Progress %": 0.91, "Actual Progress %": 0, "Variance %": -0.91}, {"Month": "Oct-26", "Planned Progress %": 0.96, "Actual Progress %": 0, "Variance %": -0.96}, {"Month": "Nov-26", "Planned Progress %": 0.99, "Actual Progress %": 0, "Variance %": -0.99}, {"Month": "Dec-26", "Planned Progress %": 1, "Actual Progress %": 0, "Variance %": -1}], "cash": [{"Month": "Jan-26", "Projected Inflow ($)": 180000, "Actual Inflow ($)": 165000, "Projected Outflow ($)": 150000, "Actual Outflow ($)": 158000, "Net Cashflow ($)": 7000, "Cumulative Net Cash ($)": 7000}, {"Month": "Feb-26", "Projected Inflow ($)": 220000, "Actual Inflow ($)": 205000, "Projected Outflow ($)": 190000, "Actual Outflow ($)": 194000, "Net Cashflow ($)": 11000, "Cumulative Net Cash ($)": 18000}, {"Month": "Mar-26", "Projected Inflow ($)": 250000, "Actual Inflow ($)": 233000, "Projected Outflow ($)": 215000, "Actual Outflow ($)": 221000, "Net Cashflow ($)": 12000, "Cumulative Net Cash ($)": 30000}, {"Month": "Apr-26", "Projected Inflow ($)": 270000, "Actual Inflow ($)": 248000, "Projected Outflow ($)": 240000, "Actual Outflow ($)": 246000, "Net Cashflow ($)": 2000, "Cumulative Net Cash ($)": 32000}, {"Month": "May-26", "Projected Inflow ($)": 300000, "Actual Inflow ($)": 0, "Projected Outflow ($)": 255000, "Actual Outflow ($)": 0, "Net Cashflow ($)": 0, "Cumulative Net Cash ($)": 32000}, {"Month": "Jun-26", "Projected Inflow ($)": 320000, "Actual Inflow ($)": 0, "Projected Outflow ($)": 275000, "Actual Outflow ($)": 0, "Net Cashflow ($)": 0, "Cumulative Net Cash ($)": 32000}], "thresholds": {"low_stock_days": 14, "target_manpower_util": 0.9, "target_mach_util": 0.85, "progress_alert_variance": 0.05}};
+
+const fmtCurrency = (n) => new Intl.NumberFormat('en-US', {style:'currency', currency:'USD', maximumFractionDigits:0}).format(n || 0);
+const fmtPct = (n) => ((n || 0) * 100).toFixed(1) + '%';
+const fmtNum = (n) => new Intl.NumberFormat('en-US').format(n || 0);
+
+function kpiCard(title, value, sub, tone='') {
+  return `<div class="card">
+    <div class="kpi-title">${title}</div>
+    <div class="kpi-value ${tone}">${value}</div>
+    <div class="kpi-sub">${sub}</div>
+  </div>`;
+}
+
+function renderKPIs() {
+  const k = data.kpis;
+  const cards = [
+    kpiCard('Manpower On Site', fmtNum(k.manpower_on_site), 'Latest actual headcount'),
+    kpiCard('Machinery Utilization', fmtPct(k.mach_util), 'Operational ÷ available'),
+    kpiCard('Low Stock Items', fmtNum(k.low_stock), `Threshold: < ${data.thresholds.low_stock_days} days`),
+    kpiCard('Contract Certified', fmtCurrency(k.contract_cert), 'Certified to date'),
+    kpiCard('Tender Pipeline', fmtCurrency(k.tender_pipeline), 'Weighted expected award'),
+    kpiCard('Actual Progress', fmtPct(k.actual_progress), 'Latest recorded progress'),
+    kpiCard('Progress Variance', fmtPct(k.progress_variance), k.progress_variance >= 0 ? 'Ahead / on plan' : 'Behind plan', k.progress_variance >= 0 ? 'good' : 'bad'),
+    kpiCard('Cumulative Net Cash', fmtCurrency(k.cum_cash), 'Actual cumulative position', k.cum_cash >= 0 ? 'good' : 'bad')
+  ];
+  document.getElementById('kpis').innerHTML = cards.join('');
+}
+
+function buildTable(rows, columns, formatters={}, badgeCols={}) {
+  let html = '<table><thead><tr>' + columns.map(c => `<th>${c}</th>`).join('') + '</tr></thead><tbody>';
+  rows.forEach(r => {
+    html += '<tr>' + columns.map(c => {
+      let v = r[c];
+      if (formatters[c]) v = formatters[c](v, r);
+      if (badgeCols[c]) {
+        const cls = badgeCols[c](v, r);
+        v = `<span class="badge ${cls}">${v}</span>`;
+      }
+      return `<td>${v ?? ''}</td>`;
+    }).join('') + '</tr>';
+  });
+  html += '</tbody></table>';
+  return html;
+}
+
+function lineChart(series, opts={}) {
+  const width = opts.width || 760, height = opts.height || 280, pad = 32;
+  const all = series.flatMap(s => s.values);
+  const minY = Math.min(0, ...all);
+  const maxY = Math.max(...all) || 1;
+  const sx = (i, n) => pad + (i * (width - pad * 2) / Math.max(1, n - 1));
+  const sy = (v) => height - pad - ((v - minY) * (height - pad * 2) / Math.max(1e-9, maxY - minY));
+  let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" xmlns="http://www.w3.org/2000/svg">`;
+  svg += `<rect x="0" y="0" width="${width}" height="${height}" fill="white"/>`;
+  for (let i=0; i<5; i++) {
+    const y = pad + i * (height - pad*2) / 4;
+    svg += `<line x1="${pad}" y1="${y}" x2="${width-pad}" y2="${y}" stroke="#e5e7eb" />`;
+  }
+  const n = series[0].values.length;
+  for (let i=0; i<n; i++) {
+    const x = sx(i, n);
+    const label = opts.labels?.[i] || '';
+    svg += `<text x="${x}" y="${height-8}" font-size="11" text-anchor="middle" fill="#64748b">${label}</text>`;
+  }
+  series.forEach(s => {
+    const d = s.values.map((v,i) => `${i===0?'M':'L'} ${sx(i,n)} ${sy(v)}`).join(' ');
+    svg += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="3" stroke-linecap="round"/>`;
+    s.values.forEach((v,i) => {
+      svg += `<circle cx="${sx(i,n)}" cy="${sy(v)}" r="3.5" fill="${s.color}"/>`;
+    });
+  });
+  svg += `</svg>`;
+  return svg;
+}
+
+function barChart(labels, series, opts={}) {
+  const width = opts.width || 760, height = opts.height || 280, pad = 32;
+  const totals = series.flatMap(s => s.values);
+  const maxY = Math.max(...totals, 1);
+  const groups = labels.length;
+  const band = (width - pad*2) / groups;
+  const barW = Math.min(28, band / Math.max(1, series.length + 0.5));
+  let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" xmlns="http://www.w3.org/2000/svg">`;
+  svg += `<rect x="0" y="0" width="${width}" height="${height}" fill="white"/>`;
+  for (let i=0; i<5; i++) {
+    const y = pad + i * (height - pad*2) / 4;
+    svg += `<line x1="${pad}" y1="${y}" x2="${width-pad}" y2="${y}" stroke="#e5e7eb" />`;
+  }
+  labels.forEach((lab, i) => {
+    const gx = pad + i * band + band/2;
+    svg += `<text x="${gx}" y="${height-8}" font-size="11" text-anchor="middle" fill="#64748b">${lab}</text>`;
+    series.forEach((s,j) => {
+      const h = (s.values[i] / maxY) * (height - pad*2);
+      const x = pad + i*band + 8 + j*(barW + 6);
+      const y = height - pad - h;
+      svg += `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="6" fill="${s.color}"/>`;
+    });
+  });
+  svg += `</svg>`;
+  return svg;
+}
+
+function hBarChart(items, valueKey, labelKey, color) {
+  const width = 760, rowH = 38, pad = 20, labelW = 180, chartW = width - labelW - pad*2, height = items.length * rowH + 20;
+  const maxV = Math.max(...items.map(i => i[valueKey]), 1);
+  let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" xmlns="http://www.w3.org/2000/svg">`;
+  svg += `<rect x="0" y="0" width="${width}" height="${height}" fill="white"/>`;
+  items.forEach((it, idx) => {
+    const y = 20 + idx * rowH;
+    const barL = (it[valueKey] / maxV) * chartW;
+    svg += `<text x="8" y="${y+18}" font-size="12" fill="#334155">${it[labelKey]}</text>`;
+    svg += `<rect x="${labelW}" y="${y+4}" width="${chartW}" height="18" rx="8" fill="#e5e7eb"/>`;
+    svg += `<rect x="${labelW}" y="${y+4}" width="${barL}" height="18" rx="8" fill="${color}"/>`;
+    svg += `<text x="${labelW + Math.min(barL + 8, chartW - 4)}" y="${y+18}" font-size="11" fill="#334155">${fmtCurrency(it[valueKey])}</text>`;
+  });
+  svg += `</svg>`;
+  return svg;
+}
+
+function renderCharts() {
+  const mpLabels = data.manpower.map(r => r['Month']);
+  document.getElementById('resourceChart').innerHTML = lineChart([
+    {name:'Planned', color:'#2563eb', values:data.manpower.map(r => r['Planned Headcount'])},
+    {name:'Actual', color:'#16a34a', values:data.manpower.map(r => r['Actual Headcount'])},
+    {name:'Machinery Utilization', color:'#d97706', values:data.manpower.map((_,i) => (data.kpis.mach_util*100))}
+  ], {labels: mpLabels});
+
+  document.getElementById('commercialChart').innerHTML = hBarChart([
+    {label:'Certified to Date', value:data.kpis.contract_cert},
+    {label:'Tender Pipeline', value:data.kpis.tender_pipeline},
+    {label:'Cumulative Net Cash', value:Math.abs(data.kpis.cum_cash)}
+  ].map(x => ({'Metric':x.label,'Value':x.value})), 'Value', 'Metric', '#0f766e');
+
+  const progLabels = data.progress.map(r => r['Month']);
+  document.getElementById('progressChart').innerHTML = lineChart([
+    {name:'Planned', color:'#2563eb', values:data.progress.map(r => r['Planned Progress %']*100)},
+    {name:'Actual', color:'#16a34a', values:data.progress.map(r => r['Actual Progress %']*100)}
+  ], {labels: progLabels});
+
+  const cashLabels = data.cash.map(r => r['Month']);
+  document.getElementById('cashChart').innerHTML = barChart(cashLabels, [
+    {name:'Inflow', color:'#2563eb', values:data.cash.map(r => r['Actual Inflow ($)'])},
+    {name:'Outflow', color:'#dc2626', values:data.cash.map(r => r['Actual Outflow ($)'])},
+    {name:'Net', color:'#0f766e', values:data.cash.map(r => Math.max(0, r['Net Cashflow ($)']))}
+  ]);
+}
+
+function renderTables() {
+  document.getElementById('manpowerTable').innerHTML = buildTable(
+    data.manpower,
+    ['Month','Planned Headcount','Actual Headcount','Skilled Workers','General Workers','Overtime Hours','Lost Time Incidents','Utilization %'],
+    {'Utilization %': fmtPct}
+  );
+
+  document.getElementById('machineryTable').innerHTML = buildTable(
+    data.mach,
+    ['Equipment','Qty Available','Qty Operational','Utilization %','Downtime Hours','Fuel Cost ($)','Operator Assigned'],
+    {'Utilization %': fmtPct, 'Fuel Cost ($)': fmtCurrency}
+  );
+
+  document.getElementById('materialsTable').innerHTML = buildTable(
+    data.materials,
+    ['Material','Unit','Planned Qty','Received Qty','Consumed Qty','Balance Qty','Stock Cover (Days)','Unit Cost ($)','Balance Value ($)','Status'],
+    {'Unit Cost ($)': fmtCurrency, 'Balance Value ($)': fmtCurrency},
+    {'Status': v => v === 'LOW' ? 'low' : 'ok'}
+  );
+
+  document.getElementById('contractsTable').innerHTML = buildTable(
+    data.contracts,
+    ['Contract Package','Contract Value ($)','Certified to Date ($)','Variation Orders ($)','Outstanding Claims ($)','Retention ($)','Completion %','Status'],
+    {
+      'Contract Value ($)': fmtCurrency,
+      'Certified to Date ($)': fmtCurrency,
+      'Variation Orders ($)': fmtCurrency,
+      'Outstanding Claims ($)': fmtCurrency,
+      'Retention ($)': fmtCurrency,
+      'Completion %': fmtPct
+    },
+    {'Status': () => 'active'}
+  );
+
+  document.getElementById('tenderTable').innerHTML = buildTable(
+    data.tender,
+    ['Tender Opportunity','Client','Bid Value ($)','Submission Date','Stage','Win Probability %','Expected Award ($)'],
+    {
+      'Bid Value ($)': fmtCurrency,
+      'Win Probability %': fmtPct,
+      'Expected Award ($)': fmtCurrency
+    },
+    {'Stage': v => (v || '').toLowerCase().replace(/\s+/g,'') === 'submitted' ? 'submitted' : ((v || '').toLowerCase().replace(/\s+/g,'') === 'preparing' ? 'preparing' : 'budgetary')}
+  );
+
+  const thresholdRows = [
+    {Metric:'Low Material Stock Days Threshold', Value:data.thresholds.low_stock_days},
+    {Metric:'Target Manpower Utilization', Value:fmtPct(data.thresholds.target_manpower_util)},
+    {Metric:'Target Machinery Utilization', Value:fmtPct(data.thresholds.target_mach_util)},
+    {Metric:'Progress Alert Variance', Value:fmtPct(data.thresholds.progress_alert_variance)}
+  ];
+  document.getElementById('thresholdTable').innerHTML = buildTable(thresholdRows, ['Metric','Value']);
+}
+
+renderKPIs();
+renderCharts();
+renderTables();
+</script>
+</body>
+</html>
